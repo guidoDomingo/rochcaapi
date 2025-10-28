@@ -1,0 +1,236 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
+
+spring:
+  application:
+    name: sifen-microservice
+  
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+      indent-output: true
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+    date-format: yyyy-MM-dd'T'HH:mm:ss
+
+# ============================================================================
+# CONFIGURACIÓN DE SIFEN
+# ============================================================================
+# Esta configuración es leída por rshk-jsifenlib para conectarse a SIFEN
+# Documentación: https://github.com/roshkadev/rshk-jsifenlib
+# Manual Técnico: https://www.dnit.gov.py/web/e-kuatia/documentacion-tecnica
+# ============================================================================
+
+sifen:
+  # Ambiente: DEV (testing) o PROD (producción)
+  ambiente: ${SIFEN_AMBIENTE:DEV}
+  
+  # =========================================================================
+  # URLs de SIFEN Testing (Ambiente de Desarrollo/Preproducción)
+  # =========================================================================
+  # IMPORTANTE: Estas URLs son para el ambiente de testing/desarrollo.
+  # Para producción, cambiar ambiente a PROD y rshk-jsifenlib usará
+  # automáticamente las URLs de producción.
+  # 
+  # URLs Testing SIFEN (verificar en documentación oficial):
+  # - Recepción DE: https://sifen-test.set.gov.py/de/ws/sync/recepcion
+  # - Consulta RUC: https://sifen-test.set.gov.py/de/ws/consultas/consulta-ruc
+  # - Consulta DE: https://sifen-test.set.gov.py/de/ws/consultas/consulta
+  # =========================================================================
+  
+  # URL base (no modificar a menos que SIFEN cambie sus endpoints)
+  # rshk-jsifenlib maneja automáticamente las URLs según el ambiente
+  # url_base: https://sifen-test.set.gov.py/de/ws/sync
+  
+  # =========================================================================
+  # Certificado Cliente (OBLIGATORIO)
+  # =========================================================================
+  # El certificado digital es requerido para firmar los documentos
+  # electrónicos antes de enviarlos a SIFEN
+  # 
+  # CONFIGURACIÓN ACTUAL:
+  # RUC: 3518733-6 (GALEANO RAMON ANTONIO)
+  # Certificado: firma_certificate (archivo descargado de SET)
+  # =========================================================================
+  certificado_cliente:
+    # Usar certificado cliente (siempre debe ser true)
+    usar: true
+    
+    # Tipo de certificado: PFX (PKCS12) o JKS (Java KeyStore)
+    tipo: ${SIFEN_CERT_TYPE:PFX}
+    
+    # Ruta del archivo de certificado
+    # Ejemplos:
+    # - Windows: C:\\Users\\usuario\\certificado.pfx
+    # - Linux/Mac: /home/usuario/certificado.pfx
+    # - Relativa: keystore/certificado.pfx (desde raíz del proyecto)
+    archivo: ${SIFEN_CERT_PATH:keystore/certificado.pfx}
+    
+    # Contraseña del certificado
+    # ⚠️ IMPORTANTE: NUNCA hardcodear contraseñas en el código
+    # Usar variables de entorno del sistema
+    contrasena: ${SIFEN_CERT_PASSWORD:}
+  
+  # =========================================================================
+  # Código de Seguridad del Contribuyente (CSC)
+  # =========================================================================
+  # El CSC es un código alfanumérico de 32 caracteres proporcionado por
+  # SIFEN. Es único por contribuyente y debe mantenerse confidencial.
+  #
+  # TESTING (Ambiente de Pruebas):
+  # - IDCSC: 1, CSC: ABCD0000000000000000000000000000
+  # - IDCSC: 2, CSC: EFGH0000000000000000000000000000
+  #
+  # PRODUCCIÓN (cuando se active):
+  # - Timbrado: 18376695
+  # - CSC: 91C17AB3bD8A1db74537eB519B51DCf7
+  # =========================================================================
+  csc: ${SIFEN_CSC:ABCD0000000000000000000000000000}
+  csc_id: ${SIFEN_CSC_ID:1}
+  
+  # =========================================================================
+  # Notas Técnicas
+  # =========================================================================
+  # SIFEN publica notas técnicas con cambios/mejoras al sistema.
+  # La librería rshk-jsifenlib soporta algunas notas técnicas opcionales.
+  # =========================================================================
+  
+  # Nota Técnica Nº 13 (23/04/2023)
+  # Cambios en campos de IVA de documentos electrónicos
+  # Obligatoria desde: 21/05/2023 en producción
+  habilitar_nota_tecnica_13: true
+  
+  # Nota Técnica Nº 14
+  # (Actualmente no soportada en rshk-jsifenlib 0.2.4)
+  # habilitar_nota_tecnica_14: false
+
+# ============================================================================
+# CONFIGURACIÓN DE LOGGING
+# ============================================================================
+logging:
+  level:
+    root: INFO
+    com.roshka.sifen: DEBUG
+    com.roshka.sifen.core: DEBUG
+    com.roshka.sifen.internal: DEBUG
+    org.springframework.web: INFO
+    org.springframework.boot: INFO
+  
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  
+  file:
+    name: logs/sifen-microservice.log
+    max-size: 10MB
+    max-history: 30
+
+# ============================================================================
+# SPRING BOOT ACTUATOR
+# ============================================================================
+# Endpoints para monitoreo y métricas
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+  
+  endpoint:
+    health:
+      show-details: always
+  
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+  
+  info:
+    env:
+      enabled: true
+
+# Información de la aplicación (visible en /actuator/info)
+info:
+  app:
+    name: SIFEN Microservice
+    description: Microservicio Java para integración con SIFEN usando rshk-jsifenlib
+    version: 1.0.0
+    author: GitHub Copilot
+  sifen:
+    ambiente: ${sifen.ambiente}
+    libreria: rshk-jsifenlib
+    version_libreria: 0.2.4
+
+# ============================================================================
+# CONFIGURACIÓN DE TIMEOUTS Y LÍMITES
+# ============================================================================
+# Configuración personalizada para timeouts de conexión con SIFEN
+app:
+  sifen:
+    # Timeout de conexión (en segundos)
+    timeout_conexion: ${SIFEN_TIMEOUT_CONEXION:30}
+    
+    # Timeout de lectura (en segundos)
+    timeout_lectura: ${SIFEN_TIMEOUT_LECTURA:60}
+    
+    # Reintentos en caso de fallo
+    max_reintentos: ${SIFEN_MAX_REINTENTOS:3}
+    
+    # Tamaño máximo de request (para prevenir ataques)
+    max_request_size: 10MB
+
+# ============================================================================
+# PERFILES DE ENTORNO
+# ============================================================================
+# Para usar diferentes configuraciones según el entorno, crear archivos:
+# - application-dev.yml (desarrollo)
+# - application-test.yml (testing)
+# - application-prod.yml (producción)
+# 
+# Activar con: SPRING_PROFILES_ACTIVE=prod
+# ============================================================================
+
+---
+# Perfil de DESARROLLO
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+sifen:
+  ambiente: DEV
+
+logging:
+  level:
+    com.roshka.sifen: TRACE
+
+---
+# Perfil de TESTING
+spring:
+  config:
+    activate:
+      on-profile: test
+
+sifen:
+  ambiente: DEV
+
+---
+# Perfil de PRODUCCIÓN
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+sifen:
+  ambiente: PROD
+
+logging:
+  level:
+    root: WARN
+    com.roshka.sifen: INFO

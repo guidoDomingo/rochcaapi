@@ -1,0 +1,202 @@
+{
+	"info": {
+		"_postman_id": "sifen-integration-001",
+		"name": "SIFEN Integration - Laravel + rshk-jsifenlib",
+		"description": "Colección de requests para testing de integración SIFEN (e-Kuatia Paraguay) usando Laravel como API intermedia y microservicio Java Spring Boot con rshk-jsifenlib",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "12345"
+	},
+	"item": [
+		{
+			"name": "1. Health Checks",
+			"item": [
+				{
+					"name": "Laravel API - Test",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{laravel_url}}/api/sifen/test",
+							"host": ["{{laravel_url}}"],
+							"path": ["api", "sifen", "test"]
+						},
+						"description": "Verifica que la API Laravel esté funcionando"
+					},
+					"response": []
+				},
+				{
+					"name": "Laravel API - Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{laravel_url}}/api/sifen/health",
+							"host": ["{{laravel_url}}"],
+							"path": ["api", "sifen", "health"]
+						},
+						"description": "Verifica estado del microservicio Java desde Laravel"
+					},
+					"response": []
+				},
+				{
+					"name": "Java Microservice - Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{java_url}}/api/sifen/health",
+							"host": ["{{java_url}}"],
+							"path": ["api", "sifen", "health"]
+						},
+						"description": "Verifica que el microservicio Java esté funcionando"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints para verificar que ambos servicios estén operativos"
+		},
+		{
+			"name": "2. Envío de Documentos",
+			"item": [
+				{
+					"name": "Enviar Factura Electrónica (Completa)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tipoDocumento\": 1,\n  \"establecimiento\": \"001\",\n  \"puntoExpedicion\": \"002\",\n  \"numeroDocumento\": \"0000001\",\n  \"fechaEmision\": \"2025-10-26T10:30:00\",\n  \"tipoEmision\": 1,\n  \"tipoTransaccion\": 1,\n  \"tipoImpuesto\": 1,\n  \"moneda\": \"PYG\",\n  \"condicionOperacion\": 1,\n  \"emisor\": {\n    \"ruc\": \"80089752\",\n    \"razonSocial\": \"EMPRESA DE PRUEBA S.A.\",\n    \"nombreFantasia\": \"EMPRESA PRUEBA\",\n    \"actividadEconomica\": [\n      {\n        \"codigo\": \"47190\",\n        \"descripcion\": \"Venta al por menor en comercios no especializados\"\n      }\n    ],\n    \"direccion\": \"Av. Mariscal López 123\",\n    \"numeroCasa\": \"123\",\n    \"departamento\": 11,\n    \"distrito\": 1,\n    \"ciudad\": 1,\n    \"pais\": \"PRY\",\n    \"telefono\": \"021123456\",\n    \"email\": \"contacto@empresa.com.py\"\n  },\n  \"receptor\": {\n    \"tipoContribuyente\": 2,\n    \"tipoDocumento\": 1,\n    \"numeroDocumento\": \"4579993\",\n    \"razonSocial\": \"Juan Pérez\",\n    \"direccion\": \"Av. España 456\",\n    \"numeroCasa\": \"456\",\n    \"departamento\": 11,\n    \"distrito\": 1,\n    \"ciudad\": 1,\n    \"pais\": \"PRY\",\n    \"telefono\": \"0981123456\",\n    \"email\": \"juan.perez@email.com\"\n  },\n  \"items\": [\n    {\n      \"codigo\": \"001\",\n      \"descripcion\": \"Servicio de Consultoría Empresarial\",\n      \"cantidad\": 1,\n      \"unidadMedida\": \"UNI\",\n      \"precioUnitario\": 1200000,\n      \"descuento\": 0,\n      \"tasaIVA\": 10,\n      \"baseGravada\": 1090909,\n      \"liquidacionIVA\": 109091\n    },\n    {\n      \"codigo\": \"002\",\n      \"descripcion\": \"Servicio de Soporte Técnico\",\n      \"cantidad\": 2,\n      \"unidadMedida\": \"UNI\",\n      \"precioUnitario\": 500000,\n      \"descuento\": 50000,\n      \"tasaIVA\": 10,\n      \"baseGravada\": 863636,\n      \"liquidacionIVA\": 86364\n    }\n  ],\n  \"totales\": {\n    \"subtotal\": 2150000,\n    \"descuento\": 50000,\n    \"totalOperacion\": 2100000,\n    \"totalIVA\": 195455,\n    \"totalGeneral\": 2100000\n  },\n  \"condicionPago\": {\n    \"tipo\": 1,\n    \"descripcion\": \"Contado\",\n    \"plazo\": \"Inmediato\"\n  },\n  \"timbrado\": {\n    \"numero\": 12557662,\n    \"fechaInicio\": \"2021-01-01\",\n    \"fechaFin\": \"2025-12-31\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{laravel_url}}/api/sifen/enviar",
+							"host": ["{{laravel_url}}"],
+							"path": ["api", "sifen", "enviar"]
+						},
+						"description": "Envía una factura electrónica completa a SIFEN a través de Laravel"
+					},
+					"response": [
+						{
+							"name": "Éxito - Documento Aprobado",
+							"originalRequest": {
+								"method": "POST",
+								"url": {
+									"raw": "{{laravel_url}}/api/sifen/enviar"
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [],
+							"body": "{\n  \"success\": true,\n  \"cdc\": \"80089752300100200100000012021040613265708133\",\n  \"estado\": \"Aprobado\",\n  \"mensaje\": \"Documento electrónico aprobado correctamente\",\n  \"numeroProtocolo\": \"2021040613265708133\",\n  \"fechaRecepcion\": \"2025-10-26T10:30:15\",\n  \"xmlFirmado\": \"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4K...\",\n  \"qrCode\": \"https://ekuatia.set.gov.py/consultas/qr?nVersion=150&Id=...\",\n  \"timestamp\": \"2025-10-26T10:30:15Z\"\n}"
+						},
+						{
+							"name": "Error - Validación SIFEN",
+							"originalRequest": {
+								"method": "POST",
+								"url": {
+									"raw": "{{laravel_url}}/api/sifen/enviar"
+								}
+							},
+							"status": "Unprocessable Entity",
+							"code": 422,
+							"_postman_previewlanguage": "json",
+							"header": [],
+							"body": "{\n  \"success\": false,\n  \"error\": {\n    \"codigo\": \"422\",\n    \"mensaje\": \"Error de validación en SIFEN: RUC inválido\",\n    \"detalles\": [\n      {\n        \"campo\": \"gEmis.dRucEm\",\n        \"error\": \"El RUC del emisor no es válido\"\n      }\n    ]\n  },\n  \"timestamp\": \"2025-10-26T10:30:15Z\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Enviar Factura Simple (Mínima)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tipoDocumento\": 1,\n  \"establecimiento\": \"001\",\n  \"puntoExpedicion\": \"002\",\n  \"numeroDocumento\": \"0000002\",\n  \"fechaEmision\": \"2025-10-26T14:00:00\",\n  \"tipoEmision\": 1,\n  \"tipoTransaccion\": 1,\n  \"tipoImpuesto\": 1,\n  \"moneda\": \"PYG\",\n  \"condicionOperacion\": 1,\n  \"emisor\": {\n    \"ruc\": \"80089752\",\n    \"razonSocial\": \"EMPRESA DE PRUEBA S.A.\",\n    \"actividadEconomica\": [{\"codigo\": \"47190\", \"descripcion\": \"Comercio\"}],\n    \"direccion\": \"Asunción\",\n    \"departamento\": 11,\n    \"distrito\": 1,\n    \"ciudad\": 1,\n    \"pais\": \"PRY\"\n  },\n  \"receptor\": {\n    \"tipoContribuyente\": 2,\n    \"tipoDocumento\": 1,\n    \"numeroDocumento\": \"1234567\",\n    \"razonSocial\": \"Cliente Test\",\n    \"pais\": \"PRY\"\n  },\n  \"items\": [{\n    \"codigo\": \"PROD001\",\n    \"descripcion\": \"Producto de prueba\",\n    \"cantidad\": 1,\n    \"unidadMedida\": \"UNI\",\n    \"precioUnitario\": 100000,\n    \"tasaIVA\": 10,\n    \"baseGravada\": 90909,\n    \"liquidacionIVA\": 9091\n  }],\n  \"totales\": {\n    \"totalOperacion\": 100000,\n    \"totalIVA\": 9091,\n    \"totalGeneral\": 100000\n  },\n  \"timbrado\": {\n    \"numero\": 12557662,\n    \"fechaInicio\": \"2021-01-01\",\n    \"fechaFin\": \"2025-12-31\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{laravel_url}}/api/sifen/enviar",
+							"host": ["{{laravel_url}}"],
+							"path": ["api", "sifen", "enviar"]
+						},
+						"description": "Envía una factura con los datos mínimos requeridos"
+					},
+					"response": []
+				}
+			],
+			"description": "Requests para enviar diferentes tipos de documentos a SIFEN"
+		},
+		{
+			"name": "3. Consultas",
+			"item": [
+				{
+					"name": "Consultar Documento por CDC",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{laravel_url}}/api/sifen/consultar/{{cdc}}",
+							"host": ["{{laravel_url}}"],
+							"path": ["api", "sifen", "consultar", "{{cdc}}"]
+						},
+						"description": "Consulta el estado de un documento electrónico por su CDC (44 dígitos)"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints de consulta de documentos"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "laravel_url",
+			"value": "http://localhost:8000",
+			"type": "string"
+		},
+		{
+			"key": "java_url",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "cdc",
+			"value": "80089752300100200100000012021040613265708133",
+			"type": "string",
+			"description": "CDC de ejemplo (actualizar con CDC real después de enviar un documento)"
+		}
+	]
+}

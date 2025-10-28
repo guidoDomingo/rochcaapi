@@ -1,0 +1,11 @@
+com\roshka\sifen\dto\SifenResponseDTO.class
+com\roshka\sifen\dto\DocumentoElectronicoDTO.class
+com\roshka\sifen\mapper\DocumentoElectronicoMapper.class
+com\roshka\sifen\SifenMicroserviceApplication.class
+com\roshka\sifen\controller\SifenController.class
+com\roshka\sifen\service\SifenDocumentoService.class
+com\roshka\sifen\dto\DocumentoElectronicoDTO$ItemDTO.class
+com\roshka\sifen\dto\DocumentoElectronicoDTO$ReceptorDTO.class
+com\roshka\sifen\dto\DocumentoElectronicoDTO$TotalesDTO.class
+com\roshka\sifen\dto\DocumentoElectronicoDTO$EmisorDTO.class
+com\roshka\sifen\dto\SifenResponseDTO$SifenResponseDTOBuilder.class
